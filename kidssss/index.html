@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dream-Weaver — لوحة الأنشطة</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=Cairo:wght@600;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #f5e6d3 0%, #f9f3eb 50%, #fef8f3 100%);
+            padding: 2rem 1rem 3rem;
+            color: #5d4037;
+        }
+
+        .wrap {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+            padding: 1.5rem;
+        }
+
+        header h1 {
+            font-family: 'Cairo', sans-serif;
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: #6b5544;
+            margin-bottom: 0.5rem;
+        }
+
+        header p {
+            color: #8b7766;
+            font-size: 1.1rem;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 1.25rem;
+        }
+
+        .card {
+            display: block;
+            text-decoration: none;
+            color: inherit;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 24px;
+            padding: 1.75rem;
+            box-shadow: 0 8px 30px rgba(139, 107, 74, 0.1);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+            border: 2px solid rgba(212, 165, 116, 0.2);
+        }
+
+        .card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 14px 40px rgba(139, 107, 74, 0.15);
+            border-color: rgba(212, 165, 116, 0.4);
+        }
+
+        .card-icon {
+            font-size: 2.8rem;
+            margin-bottom: 0.75rem;
+            display: block;
+        }
+
+        .card h2 {
+            font-family: 'Cairo', sans-serif;
+            font-size: 1.35rem;
+            color: #6b5544;
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+        }
+
+        .card p {
+            font-size: 0.95rem;
+            color: #8b7766;
+            line-height: 1.5;
+        }
+
+        .footer-note {
+            text-align: center;
+            margin-top: 2.5rem;
+            font-size: 0.9rem;
+            color: #8b7766;
+        }
+        .footer-note code {
+            background: rgba(212, 165, 116, 0.25);
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 0.85em;
+        }
+
+        @media (max-width: 600px) {
+            header h1 { font-size: 1.75rem; }
+            .cards { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <header>
+            <h1>✨ Dream-Weaver</h1>
+            <p>اختَر نشاطاً وابدأ رحلتك</p>
+        </header>
+
+        <div class="cards">
+            <a class="card" href="introduction.html">
+                <span class="card-icon">👋</span>
+                <h2>مرحبا فيك</h2>
+                <p>تعريف بالتطبيق وبداية الرحلة</p>
+            </a>
+
+            <a class="card" href="safe-space.html">
+                <span class="card-icon">🏡</span>
+                <h2>مكانك الآمن</h2>
+                <p>تنفس، كلمات إيجابية، موسيقى ودفتر امتنان</p>
+            </a>
+
+            <a class="card" href="breathbox.html">
+                <span class="card-icon">🫁</span>
+                <h2>تمرين مربّع التنفّس</h2>
+                <p>فيديو تمرين تنفس مع مربّع</p>
+            </a>
+
+            <a class="card" href="brave-journal.html">
+                <span class="card-icon">📔</span>
+                <h2>دفتر مشاعري</h2>
+                <p>اكتب مشاعرك واربح نقاط</p>
+            </a>
+
+            <a class="card" href="drawing-space.html">
+                <span class="card-icon">🔮</span>
+                <h2>الكرة السحرية</h2>
+                <p>ارسم وشارك مع الكرة السحرية</p>
+            </a>
+        </div>
+
+        <p class="footer-note">كل الصفحات ترجع للرئيسية عبر زر «الرئيسية» أو «🏠»<br>لتمرين التنفّس: ضع الفيديو باسم <code>breath-video.mp4</code> داخل مجلد kidssss.</p>
+    </div>
+</body>
+</html>

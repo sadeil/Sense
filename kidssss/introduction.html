@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مرحبا فيك - Dream-Weaver</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            min-height: 100vh;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        /* Video Background */
+        .video-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            overflow: hidden;
+        }
+
+        .video-background video {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            min-width: 100%;
+            min-height: 100%;
+            width: auto;
+            height: auto;
+            transform: translate(-50%, -50%);
+            object-fit: cover;
+        }
+
+        /* Video Overlay */
+        .video-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(
+                135deg,
+                rgba(245, 230, 211, 0.25) 0%,
+                rgba(249, 243, 235, 0.20) 50%,
+                rgba(254, 248, 243, 0.25) 100%
+            );
+            backdrop-filter: blur(0px);
+            z-index: -1;
+        }
+
+        /* Stages Container */
+        .stage {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 1s ease;
+            padding: 2rem;
+            z-index: 1;
+        }
+
+        .stage.active {
+            opacity: 1;
+        }
+
+        /* Stage 1: Welcome */
+        .welcome-text {
+            font-size: 3rem;
+            color: #fff;
+            font-weight: 700;
+            text-align: center;
+            animation: fadeInUp 1s ease;
+            text-shadow: 0 4px 30px rgba(0, 0, 0, 0.5),
+                         0 2px 15px rgba(0, 0, 0, 0.3),
+                         0 0 60px rgba(255, 200, 100, 0.3);
+            letter-spacing: 1px;
+        }
+
+        .welcome-emoji {
+            font-size: 5rem;
+            margin-bottom: 2rem;
+            animation: bounce 2s ease infinite;
+            filter: drop-shadow(0 4px 10px rgba(255, 255, 255, 0.6));
+        }
+
+        /* Stage 2: Character Introduction */
+        .character-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        .character {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ffd4a3 0%, #ffb88c 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 6rem;
+            box-shadow: 0 20px 60px rgba(139, 107, 74, 0.3),
+                        0 0 0 10px rgba(255, 255, 255, 0.5);
+            animation: characterAppear 1.5s ease;
+            position: relative;
+        }
+
+        .character::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.4), transparent);
+        }
+
+        .character-text {
+            font-size: 2rem;
+            color: #fff;
+            text-align: center;
+            max-width: 600px;
+            animation: fadeInUp 1s ease 0.5s both;
+            text-shadow: 0 4px 30px rgba(0, 0, 0, 0.6),
+                         0 2px 15px rgba(0, 0, 0, 0.4),
+                         0 0 40px rgba(255, 200, 100, 0.2);
+            letter-spacing: 0.5px;
+        }
+
+        .character-subtitle {
+            font-size: 1.2rem;
+            color: #fff;
+            text-align: center;
+            margin-top: 1rem;
+            animation: fadeInUp 1s ease 1s both;
+            text-shadow: 0 3px 20px rgba(0, 0, 0, 0.5),
+                         0 2px 10px rgba(0, 0, 0, 0.3);
+            opacity: 0.95;
+        }
+
+        /* Stage 3: Safe Space Message */
+        .safe-message {
+            text-align: center;
+            max-width: 700px;
+        }
+
+        .safe-message h2 {
+            font-size: 2.5rem;
+            color: #fff;
+            margin-bottom: 2rem;
+            animation: fadeInUp 1s ease;
+            text-shadow: 0 4px 30px rgba(0, 0, 0, 0.6),
+                         0 2px 15px rgba(0, 0, 0, 0.4),
+                         0 0 50px rgba(255, 200, 100, 0.25);
+            letter-spacing: 0.5px;
+        }
+
+        .safe-features {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            margin-top: 3rem;
+        }
+
+        .safe-feature {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 1.5rem;
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            animation: slideInRight 0.8s ease both;
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+        }
+
+        .safe-feature:nth-child(1) { animation-delay: 0.2s; }
+        .safe-feature:nth-child(2) { animation-delay: 0.4s; }
+        .safe-feature:nth-child(3) { animation-delay: 0.6s; }
+
+        .safe-feature-icon {
+            font-size: 2.5rem;
+            min-width: 60px;
+        }
+
+        .safe-feature-text {
+            text-align: right;
+        }
+
+        .safe-feature-text h3 {
+            font-size: 1.3rem;
+            color: #fff;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+        }
+
+        .safe-feature-text p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1rem;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Stage 4: Ready to Start */
+        .ready-container {
+            text-align: center;
+        }
+
+        .ready-title {
+            font-size: 2.5rem;
+            color: #fff;
+            margin-bottom: 2rem;
+            animation: fadeInUp 1s ease;
+            text-shadow: 0 4px 30px rgba(0, 0, 0, 0.6),
+                         0 2px 15px rgba(0, 0, 0, 0.4),
+                         0 0 50px rgba(255, 200, 100, 0.3);
+            letter-spacing: 0.5px;
+        }
+
+        .ready-button {
+            background: linear-gradient(135deg, #ffd89b 0%, #f4a460 100%);
+            color: #fff;
+            border: none;
+            padding: 1.5rem 4rem;
+            font-size: 1.5rem;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 15px 40px rgba(244, 164, 96, 0.4),
+                        0 5px 15px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+            font-family: 'Tajawal', sans-serif;
+            font-weight: 700;
+            animation: pulseGlow 2s ease infinite;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .ready-button:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 20px 50px rgba(244, 164, 96, 0.5),
+                        0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Decorative Elements */
+        .floating-stars {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .star {
+            position: absolute;
+            font-size: 1.5rem;
+            animation: twinkle 3s ease-in-out infinite;
+            filter: drop-shadow(0 2px 5px rgba(255, 255, 255, 0.8));
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        @keyframes characterAppear {
+            0% {
+                opacity: 0;
+                transform: scale(0);
+            }
+            60% {
+                transform: scale(1.1);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% {
+                box-shadow: 0 15px 40px rgba(244, 164, 96, 0.4),
+                            0 5px 15px rgba(0, 0, 0, 0.2);
+            }
+            50% {
+                box-shadow: 0 20px 50px rgba(244, 164, 96, 0.6),
+                            0 8px 20px rgba(0, 0, 0, 0.3);
+            }
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.4; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.3); }
+        }
+
+        /* Progress Dots */
+        .progress-dots {
+            position: absolute;
+            bottom: 3rem;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 1rem;
+            z-index: 10;
+        }
+
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: rgba(139, 107, 74, 0.4);
+            border: 2px solid rgba(255, 255, 255, 0.6);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .dot.active {
+            background: #c19a6b;
+            width: 30px;
+            border-radius: 6px;
+            box-shadow: 0 2px 10px rgba(193, 154, 107, 0.5);
+        }
+
+        /* Skip button */
+        .skip-button {
+            position: absolute;
+            top: 2rem;
+            left: 2rem;
+            background: rgba(255, 255, 255, 0.2);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 0.5rem 1.5rem;
+            border-radius: 25px;
+            cursor: pointer;
+            font-family: 'Tajawal', sans-serif;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            z-index: 10;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .skip-button:hover {
+            background: rgba(255, 255, 255, 0.3);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            transform: translateX(-3px);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .welcome-text {
+                font-size: 2rem;
+            }
+            
+            .character {
+                width: 150px;
+                height: 150px;
+                font-size: 4rem;
+            }
+            
+            .character-text {
+                font-size: 1.5rem;
+                padding: 0.8rem 1.5rem;
+            }
+            
+            .ready-button {
+                padding: 1.2rem 3rem;
+                font-size: 1.2rem;
+            }
+
+            .safe-message h2 {
+                font-size: 2rem;
+            }
+
+            .ready-title {
+                font-size: 2rem;
+            }
+
+            .skip-button {
+                top: 1rem;
+                left: 1rem;
+                font-size: 0.8rem;
+                padding: 0.4rem 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Video Background -->
+    <div class="video-background">
+        <video autoplay muted playsinline id="bgVideo">
+            <source src="W5DPjI3KuoGvFEKiv02OMHZUzxwTBooM6p75dvELnN5Q (1).mp4" type="video/mp4">
+        </video>
+    </div>
+
+    <!-- Video Overlay -->
+    <div class="video-overlay"></div>
+
+    <!-- Skip Button -->
+    <button class="skip-button" onclick="goToMain()">تخطي ←</button>
+
+    <!-- Floating Stars -->
+    <div class="floating-stars">
+        <span class="star" style="top: 10%; right: 15%;">✨</span>
+        <span class="star" style="top: 20%; left: 20%; animation-delay: 1s;">🌟</span>
+        <span class="star" style="top: 70%; right: 25%; animation-delay: 2s;">⭐</span>
+        <span class="star" style="top: 80%; left: 10%; animation-delay: 0.5s;">✨</span>
+        <span class="star" style="top: 30%; right: 40%; animation-delay: 1.5s;">💫</span>
+    </div>
+
+    <!-- Stage 1: Welcome -->
+    <div class="stage active" id="stage1">
+        <div class="welcome-emoji">👋</div>
+        <h1 class="welcome-text">أهلاً وسهلاً</h1>
+    </div>
+
+    <!-- Stage 2: Character Introduction -->
+    <div class="stage" id="stage2">
+        <div class="character-container">
+            <div class="character">👧</div>
+            <h2 class="character-text">أنا أمل، صديقتك الجديدة!</h2>
+            <p class="character-subtitle">جايه هون مشان أسمعك وأساعدك تحس بالأمان</p>
+        </div>
+    </div>
+
+    <!-- Stage 3: Safe Space -->
+    <div class="stage" id="stage3">
+        <div class="safe-message">
+            <h2>هاد المكان... آمن إلك 🏡</h2>
+            <div class="safe-features">
+                <div class="safe-feature">
+                    <span class="safe-feature-icon">🔒</span>
+                    <div class="safe-feature-text">
+                        <h3>خصوصيتك محمية</h3>
+                        <p>كل اللي رح تحكيه هون آمن ومحمي، ما حد رح يشوفه غيرك</p>
+                    </div>
+                </div>
+                <div class="safe-feature">
+                    <span class="safe-feature-icon">❤️</span>
+                    <div class="safe-feature-text">
+                        <h3>مكان بدون حكم</h3>
+                        <p>تقدر تعبر عن أي شعور، ما في شي غلط أو صح</p>
+                    </div>
+                </div>
+                <div class="safe-feature">
+                    <span class="safe-feature-icon">✨</span>
+                    <div class="safe-feature-text">
+                        <h3>كل المشاعر مرحب فيها</h3>
+                        <p>سواء كنت حزين، خايف، أو مبسوط - كلها مشاعر طبيعية</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stage 4: Ready -->
+    <div class="stage" id="stage4">
+        <div class="ready-container">
+            <h2 class="ready-title">جاهز نبدأ؟ ✨</h2>
+            <button class="ready-button" onclick="goToMain()">يلا نبدأ!</button>
+        </div>
+    </div>
+
+    <!-- Progress Dots -->
+    <div class="progress-dots">
+        <span class="dot active" data-stage="1"></span>
+        <span class="dot" data-stage="2"></span>
+        <span class="dot" data-stage="3"></span>
+        <span class="dot" data-stage="4"></span>
+    </div>
+
+    <script>
+        let currentStage = 1;
+        const totalStages = 4;
+
+        // Ensure video plays on mobile
+        document.addEventListener('DOMContentLoaded', function() {
+            const video = document.getElementById('bgVideo');
+            
+            // Play video
+            video.play().catch(function(error) {
+                console.log('Video autoplay prevented:', error);
+            });
+
+            // No auto-redirect when video ends - just stays on stage 4
+        });
+
+        function showStage(stageNumber) {
+            // Hide all stages
+            document.querySelectorAll('.stage').forEach(stage => {
+                stage.classList.remove('active');
+            });
+            
+            // Show current stage
+            document.getElementById(`stage${stageNumber}`).classList.add('active');
+            
+            // Update progress dots
+            document.querySelectorAll('.dot').forEach((dot, index) => {
+                if (index + 1 === stageNumber) {
+                    dot.classList.add('active');
+                } else {
+                    dot.classList.remove('active');
+                }
+            });
+        }
+
+        function nextStage() {
+            if (currentStage < totalStages) {
+                currentStage++;
+                showStage(currentStage);
+            }
+        }
+
+        function goToMain() {
+            // Add fade out animation
+            document.body.style.transition = 'opacity 0.5s ease';
+            document.body.style.opacity = '0';
+            
+            setTimeout(() => {
+                window.location.href = 'index.html';
+            }, 500);
+        }
+
+        // Faster auto-advance through stages to fit in 5 seconds total
+        // Stage timing: 1.2s → 2.4s → 3.8s → STOPS and waits for user
+        setTimeout(() => nextStage(), 1200);  // Stage 1 → 2 at 1.2s
+        setTimeout(() => nextStage(), 2400);  // Stage 2 → 3 at 2.4s
+        setTimeout(() => nextStage(), 3800);  // Stage 3 → 4 at 3.8s
+        // Stage 4 stays until user clicks "يلا نبدأ!" button
+
+        // Allow manual navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                nextStage();
+            }
+        });
+
+        // Click anywhere to advance (except on button)
+        document.addEventListener('click', (e) => {
+            if (!e.target.classList.contains('ready-button') && 
+                !e.target.classList.contains('skip-button')) {
+                nextStage();
+            }
+        });
+
+        // Dot click navigation
+        document.querySelectorAll('.dot').forEach((dot, index) => {
+            dot.addEventListener('click', () => {
+                currentStage = index + 1;
+                showStage(currentStage);
+            });
+        });
+    </script>
+</body>
+</html>

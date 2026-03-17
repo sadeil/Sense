@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مكانك الآمن - Safe Space</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: linear-gradient(135deg, #f5e6d3 0%, #f9f3eb 50%, #fef8f3 100%);
+            min-height: 100vh;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 20px rgba(139, 107, 74, 0.08);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .back-button {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            transition: transform 0.2s ease;
+        }
+
+        .back-button:hover {
+            transform: translateX(5px);
+        }
+
+        .header-title {
+            font-size: 1.5rem;
+            color: #6b5544;
+            font-weight: 600;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .welcome-section {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 25px;
+            padding: 3rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 8px 30px rgba(139, 107, 74, 0.1);
+            text-align: center;
+        }
+
+        .welcome-section h2 {
+            font-size: 2.2rem;
+            color: #6b5544;
+            margin-bottom: 1rem;
+        }
+
+        .welcome-section p {
+            color: #8b7766;
+            font-size: 1.2rem;
+            line-height: 1.8;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .activities-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .activity-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 5px 20px rgba(139, 107, 74, 0.1);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .activity-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(139, 107, 74, 0.15);
+        }
+
+        .activity-icon {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            display: block;
+        }
+
+        .activity-card h3 {
+            color: #6b5544;
+            margin-bottom: 0.8rem;
+            font-size: 1.3rem;
+        }
+
+        .activity-card p {
+            color: #8b7766;
+            font-size: 1rem;
+            line-height: 1.5;
+        }
+
+        .breathing-exercise {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 25px;
+            padding: 3rem;
+            box-shadow: 0 8px 30px rgba(139, 107, 74, 0.1);
+            text-align: center;
+            display: none;
+        }
+
+        .breathing-exercise.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .breathing-circle {
+            width: 250px;
+            height: 250px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #d4af88 0%, #c19a6b 100%);
+            margin: 2rem auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2rem;
+            font-weight: 600;
+            box-shadow: 0 10px 40px rgba(139, 107, 74, 0.3);
+        }
+
+        .breathing-circle.inhale {
+            animation: breatheIn 4s ease-in-out infinite;
+        }
+
+        .breathing-circle.exhale {
+            animation: breatheOut 4s ease-in-out infinite;
+        }
+
+        @keyframes breatheIn {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.3); }
+        }
+
+        @keyframes breatheOut {
+            0%, 100% { transform: scale(1.3); }
+            50% { transform: scale(1); }
+        }
+
+        .affirmations {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 25px;
+            padding: 3rem;
+            box-shadow: 0 8px 30px rgba(139, 107, 74, 0.1);
+            text-align: center;
+            display: none;
+        }
+
+        .affirmations.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .affirmation-display {
+            background: #f5e6d3;
+            border-radius: 20px;
+            padding: 3rem;
+            margin: 2rem 0;
+            min-height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .affirmation-text {
+            font-size: 1.8rem;
+            color: #6b5544;
+            font-weight: 500;
+            line-height: 1.8;
+        }
+
+        .music-player {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 25px;
+            padding: 3rem;
+            box-shadow: 0 8px 30px rgba(139, 107, 74, 0.1);
+            text-align: center;
+            display: none;
+        }
+
+        .music-player.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .music-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .music-option {
+            background: #f5e6d3;
+            border-radius: 15px;
+            padding: 2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 3px solid transparent;
+        }
+
+        .music-option:hover {
+            border-color: #d4af88;
+            transform: scale(1.05);
+        }
+
+        .music-option.playing {
+            border-color: #c19a6b;
+            background: rgba(212, 175, 136, 0.3);
+        }
+
+        .music-option-icon {
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .gratitude-journal {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 25px;
+            padding: 3rem;
+            box-shadow: 0 8px 30px rgba(139, 107, 74, 0.1);
+            display: none;
+        }
+
+        .gratitude-journal.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .gratitude-prompts {
+            margin: 2rem 0;
+        }
+
+        .gratitude-input {
+            background: #f5e6d3;
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .gratitude-input h4 {
+            color: #8b6b4a;
+            margin-bottom: 0.8rem;
+        }
+
+        .gratitude-input input {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid #e8d5c0;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-family: 'Tajawal', sans-serif;
+            background: white;
+            color: #6b5544;
+        }
+
+        .gratitude-input input:focus {
+            outline: none;
+            border-color: #d4af88;
+        }
+
+        .action-button {
+            background: linear-gradient(135deg, #d4af88 0%, #c19a6b 100%);
+            color: white;
+            border: none;
+            padding: 1rem 2.5rem;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            font-family: 'Tajawal', sans-serif;
+            font-weight: 600;
+            box-shadow: 0 5px 20px rgba(139, 107, 74, 0.3);
+            transition: all 0.3s ease;
+            margin: 1rem 0.5rem;
+        }
+
+        .action-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(139, 107, 74, 0.4);
+        }
+
+        .action-button.secondary {
+            background: rgba(212, 175, 136, 0.3);
+            color: #8b6b4a;
+        }
+
+        @media (max-width: 768px) {
+            .breathing-circle {
+                width: 200px;
+                height: 200px;
+                font-size: 1.5rem;
+            }
+
+            .affirmation-text {
+                font-size: 1.4rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <button class="back-button" onclick="goBack()">→</button>
+        <h1 class="header-title">مكانك الآمن 🏡</h1>
+    </div>
+
+    <div class="container">
+        <div class="welcome-section" id="welcomeSection">
+            <h2>أهلاً بك بمكانك الخاص ✨</h2>
+            <p>هون مساحة خاصة فيك، مكان تقدر ترجعله أي وقت تحتاج تحس بالأمان والهدوء</p>
+        </div>
+
+        <div class="activities-grid" id="activitiesGrid">
+            <div class="activity-card" onclick="showBreathing()">
+                <span class="activity-icon">🫁</span>
+                <h3>تمارين التنفس</h3>
+                <p>تمارين بسيطة تساعدك تهدا وتسترخي</p>
+            </div>
+
+            <div class="activity-card" onclick="showAffirmations()">
+                <span class="activity-icon">💫</span>
+                <h3>كلمات إيجابية</h3>
+                <p>جمل حلوة تذكرك بقوتك وقيمتك</p>
+            </div>
+
+            <div class="activity-card" onclick="showMusic()">
+                <span class="activity-icon">🎵</span>
+                <h3>موسيقى هادية</h3>
+                <p>أصوات ناعمة تساعدك تسترخي</p>
+            </div>
+
+            <div class="activity-card" onclick="showGratitude()">
+                <span class="activity-icon">🙏</span>
+                <h3>دفتر الامتنان</h3>
+                <p>اكتب الأشياء الحلوة بحياتك</p>
+            </div>
+        </div>
+
+        <!-- Breathing Exercise -->
+        <div class="breathing-exercise" id="breathingExercise">
+            <h2 style="color: #6b5544; margin-bottom: 1rem;">تمرين التنفس العميق</h2>
+            <p style="color: #8b7766; margin-bottom: 2rem;">خليك مرتاح، وتنفس معي</p>
+            
+            <div class="breathing-circle inhale" id="breathingCircle">
+                <span id="breathingText">شهيق</span>
+            </div>
+            
+            <p style="color: #8b7766; font-size: 1.1rem; margin-top: 2rem;">
+                اتبع حركة الدايرة: لما تكبر → خذ نفس عميق<br>
+                لما تصغر → طلّع النفس ببطء
+            </p>
+
+            <div>
+                <button class="action-button" onclick="startBreathing()">▶️ ابدأ التمرين</button>
+                <button class="action-button secondary" onclick="hideAll()">← رجوع</button>
+            </div>
+        </div>
+
+        <!-- Affirmations -->
+        <div class="affirmations" id="affirmations">
+            <h2 style="color: #6b5544; margin-bottom: 1rem;">كلمات قوة وأمل 💫</h2>
+            <p style="color: #8b7766; margin-bottom: 2rem;">كرر هاي الجمل بصوت عالي</p>
+
+            <div class="affirmation-display">
+                <p class="affirmation-text" id="affirmationText">أنا قوي وشجاع</p>
+            </div>
+
+            <div>
+                <button class="action-button" onclick="nextAffirmation()">➡️ التالي</button>
+                <button class="action-button secondary" onclick="hideAll()">← رجوع</button>
+            </div>
+        </div>
+
+        <!-- Music Player -->
+        <div class="music-player" id="musicPlayer">
+            <h2 style="color: #6b5544; margin-bottom: 1rem;">موسيقى هادية 🎵</h2>
+            <p style="color: #8b7766; margin-bottom: 2rem;">اختار الصوت اللي بريحك</p>
+
+            <div class="music-options">
+                <div class="music-option" onclick="playMusic('rain')">
+                    <div class="music-option-icon">🌧️</div>
+                    <p style="color: #6b5544;">صوت المطر</p>
+                </div>
+                <div class="music-option" onclick="playMusic('ocean')">
+                    <div class="music-option-icon">🌊</div>
+                    <p style="color: #6b5544;">صوت البحر</p>
+                </div>
+                <div class="music-option" onclick="playMusic('forest')">
+                    <div class="music-option-icon">🌳</div>
+                    <p style="color: #6b5544;">أصوات الطبيعة</p>
+                </div>
+                <div class="music-option" onclick="playMusic('piano')">
+                    <div class="music-option-icon">🎹</div>
+                    <p style="color: #6b5544;">بيانو هادي</p>
+                </div>
+            </div>
+
+            <div>
+                <button class="action-button secondary" onclick="hideAll()">← رجوع</button>
+            </div>
+        </div>
+
+        <!-- Gratitude Journal -->
+        <div class="gratitude-journal" id="gratitudeJournal">
+            <h2 style="color: #6b5544; margin-bottom: 1rem; text-align: center;">دفتر الامتنان 🙏</h2>
+            <p style="color: #8b7766; margin-bottom: 2rem; text-align: center;">اكتب 3 أشياء بتشكر عليها اليوم</p>
+
+            <div class="gratitude-prompts">
+                <div class="gratitude-input">
+                    <h4>1️⃣ شي حلو صار معي اليوم:</h4>
+                    <input type="text" placeholder="مثلاً: لعبت مع صديقي...">
+                </div>
+                <div class="gratitude-input">
+                    <h4>2️⃣ شخص ساعدني أو فرحني:</h4>
+                    <input type="text" placeholder="مثلاً: ماما عملتلي أكلتي المفضلة...">
+                </div>
+                <div class="gratitude-input">
+                    <h4>3️⃣ شي صغير بس خلاني أبتسم:</h4>
+                    <input type="text" placeholder="مثلاً: شفت فراشة حلوة...">
+                </div>
+            </div>
+
+            <div style="text-align: center;">
+                <button class="action-button" onclick="saveGratitude()">💾 احفظ</button>
+                <button class="action-button secondary" onclick="hideAll()">← رجوع</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const affirmations = [
+            "أنا قوي وشجاع 💪",
+            "أنا محبوب ومهم 💛",
+            "مشاعري طبيعية ومقبولة 🌈",
+            "أنا بأمان هلأ 🏡",
+            "عندي القوة لأتجاوز الصعوبات ✨",
+            "أستحق السعادة والفرح 😊",
+            "أنا أقوى مما أتخيل 🌟",
+            "كل يوم بتحسن أحسن 🌱",
+            "محاط بالحب والأمان 💕",
+            "مستقبلي مليان أمل 🌅"
+        ];
+
+        let currentAffirmationIndex = 0;
+        let breathingInterval = null;
+
+        function hideAll() {
+            document.getElementById('welcomeSection').style.display = 'block';
+            document.getElementById('activitiesGrid').style.display = 'grid';
+            document.getElementById('breathingExercise').classList.remove('show');
+            document.getElementById('affirmations').classList.remove('show');
+            document.getElementById('musicPlayer').classList.remove('show');
+            document.getElementById('gratitudeJournal').classList.remove('show');
+            
+            if (breathingInterval) {
+                clearInterval(breathingInterval);
+            }
+        }
+
+        function showBreathing() {
+            hideAll();
+            document.getElementById('welcomeSection').style.display = 'none';
+            document.getElementById('activitiesGrid').style.display = 'none';
+            document.getElementById('breathingExercise').classList.add('show');
+        }
+
+        function startBreathing() {
+            const circle = document.getElementById('breathingCircle');
+            const text = document.getElementById('breathingText');
+            let isInhale = true;
+
+            if (breathingInterval) {
+                clearInterval(breathingInterval);
+            }
+
+            breathingInterval = setInterval(() => {
+                if (isInhale) {
+                    circle.className = 'breathing-circle inhale';
+                    text.textContent = 'شهيق';
+                } else {
+                    circle.className = 'breathing-circle exhale';
+                    text.textContent = 'زفير';
+                }
+                isInhale = !isInhale;
+            }, 4000);
+        }
+
+        function showAffirmations() {
+            hideAll();
+            document.getElementById('welcomeSection').style.display = 'none';
+            document.getElementById('activitiesGrid').style.display = 'none';
+            document.getElementById('affirmations').classList.add('show');
+            currentAffirmationIndex = 0;
+            document.getElementById('affirmationText').textContent = affirmations[0];
+        }
+
+        function nextAffirmation() {
+            currentAffirmationIndex = (currentAffirmationIndex + 1) % affirmations.length;
+            const affirmationText = document.getElementById('affirmationText');
+            affirmationText.style.animation = 'none';
+            setTimeout(() => {
+                affirmationText.textContent = affirmations[currentAffirmationIndex];
+                affirmationText.style.animation = 'fadeIn 0.5s ease';
+            }, 50);
+        }
+
+        function showMusic() {
+            hideAll();
+            document.getElementById('welcomeSection').style.display = 'none';
+            document.getElementById('activitiesGrid').style.display = 'none';
+            document.getElementById('musicPlayer').classList.add('show');
+        }
+
+        function playMusic(type) {
+            document.querySelectorAll('.music-option').forEach(opt => {
+                opt.classList.remove('playing');
+            });
+            event.target.closest('.music-option').classList.add('playing');
+            
+            const messages = {
+                rain: 'عم بشغل صوت المطر... 🌧️',
+                ocean: 'عم بشغل صوت البحر... 🌊',
+                forest: 'عم بشغل أصوات الطبيعة... 🌳',
+                piano: 'عم بشغل بيانو هادي... 🎹'
+            };
+            
+            alert(messages[type] + '\n\n(في الإصدار النهائي رح يشتغل الصوت فعلياً)');
+        }
+
+        function showGratitude() {
+            hideAll();
+            document.getElementById('welcomeSection').style.display = 'none';
+            document.getElementById('activitiesGrid').style.display = 'none';
+            document.getElementById('gratitudeJournal').classList.add('show');
+        }
+
+        function saveGratitude() {
+            const inputs = document.querySelectorAll('.gratitude-input input');
+            let filled = 0;
+            
+            inputs.forEach(input => {
+                if (input.value.trim()) filled++;
+            });
+
+            if (filled === 0) {
+                alert('اكتب شي واحد على الأقل 🙏');
+                return;
+            }
+
+            alert('رائع! تم الحفظ 💚\n\nالامتنان بيساعدك تشوف الأشياء الحلوة بحياتك!');
+            
+            // Clear inputs
+            inputs.forEach(input => input.value = '');
+        }
+
+        function goBack() {
+            window.location.href = 'index.html';
+        }
+    </script>
+</body>
+</html>

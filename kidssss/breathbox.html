@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تمرين التنفس</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: "Cairo", sans-serif;
+    background: #FFF6EA;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    text-align: center;
+}
+
+.container {
+    max-width: 700px;
+    padding: 20px;
+}
+
+h2 {
+    color: #7B6247;
+}
+
+video {
+    width: 100%;
+    border-radius: 20px;
+    margin-top: 20px;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.1);
+}
+
+button {
+    margin-top: 20px;
+    background: linear-gradient(135deg, #D4A574, #9B7A57);
+    color: white;
+    border: none;
+    padding: 12px 30px;
+    border-radius: 50px;
+    font-size: 16px;
+    cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2>تمرين مربّع التنفّس</h2>
+
+    <video id="breathVideo" loop>
+        <source src="file:///C:/Users/Lenovo/OneDrive/Desktop/kidssss/analyzed_video_video_f2b104dc091c4e9384a5564d72150dd1_f2b104dc091c4e9384a5564d72150dd1_origin.mp4" type="video/mp4">
+    </video>
+
+    <button onclick="startVideo()">ابدأ</button>
+</div>
+
+<script>
+function startVideo() {
+    document.getElementById("breathVideo").play();
+}
+</script>
+
+</body>
+</html>

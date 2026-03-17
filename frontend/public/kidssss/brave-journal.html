@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>دفتر مشاعري ✨</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700&family=Cairo:wght@400;600;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- المتغيرات والتصميم العام --- */
+        :root {
+            --primary-gold: #d4a574;
+            --text-dark: #4a5568;
+            /* تم تخفيف اللون الأبيض هنا ليصبح أكثر شفافية */
+            --glass-bg: rgba(255, 255, 255, 0.80); 
+            --radius: 25px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; outline: none; }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            color: var(--text-dark);
+            overflow-x: hidden;
+        }
+
+        /* --- 1. خلفية الفيديو --- */
+        .video-background {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1; overflow: hidden;
+        }
+        .video-background video {
+            min-width: 100%; min-height: 100%; width: auto; height: auto;
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            object-fit: cover;
+        }
+        
+        /* --- 2. الحاوية الرئيسية (تعديل الشفافية) --- */
+        .journal-container {
+            max-width: 750px; margin: 0 auto;
+            background: var(--glass-bg); /* لون زجاجي شفاف */
+            backdrop-filter: blur(10px); /* تغبيش الخلفية ليظل النص واضحاً */
+            border-radius: 30px; padding: 30px;
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            position: relative; z-index: 1;
+            min-height: 85vh;
+        }
+
+        /* --- الرأس --- */
+        .journal-header {
+            text-align: center; margin-bottom: 25px; padding-bottom: 15px;
+            border-bottom: 2px dashed rgba(212, 165, 116, 0.5);
+        }
+        .journal-header h1 {
+            font-family: 'Cairo', sans-serif; font-size: 2.5rem; color: #8b7355; margin-bottom: 5px;
+            text-shadow: 0 2px 4px rgba(255,255,255,0.8);
+        }
+        .header-info {
+            display: flex; justify-content: space-between; align-items: center; padding: 0 10px;
+        }
+        .journal-date { font-size: 1rem; color: #a0826d; font-weight: 600; }
+        .points-badge {
+            background: #fff; border: 2px solid #d4a574; color: #d4a574;
+            padding: 5px 15px; border-radius: 20px; font-weight: bold; font-family: 'Cairo';
+            box-shadow: 0 3px 10px rgba(0,0,0,0.05); cursor: pointer;
+        }
+
+        /* --- التبويبات (Tabs) --- */
+        .nav-tabs {
+            display: flex; justify-content: center; gap: 15px; margin-bottom: 30px;
+        }
+        .tab-btn {
+            background: rgba(255,255,255,0.6); border: 2px solid #e0e0e0;
+            padding: 10px 30px; border-radius: 20px; font-family: 'Cairo';
+            font-weight: bold; color: #8b7355; cursor: pointer; transition: 0.3s;
+            font-size: 1.1rem;
+        }
+        .tab-btn.active {
+            background: #d4a574; color: white; border-color: #d4a574;
+            transform: scale(1.05); box-shadow: 0 5px 15px rgba(212, 165, 116, 0.4);
+        }
+
+        /* --- الأقسام --- */
+        .view-section { display: none; animation: fadeIn 0.6s ease; }
+        .view-section.active { display: block; }
+        @keyframes fadeIn { from{opacity:0; transform:translateY(20px);} to{opacity:1; transform:translateY(0);} }
+
+        /* --- 3. واجهة الكتابة --- */
+        .feelings-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 30px; }
+        .feeling-item { text-align: center; cursor: pointer; transition: 0.2s; }
+        .feeling-item:hover { transform: scale(1.1); }
+        .feeling-face { width: 60px; height: 60px; transition: 0.3s; filter: drop-shadow(0 4px 4px rgba(0,0,0,0.1)); }
+        .feeling-face.selected { transform: scale(1.2); filter: drop-shadow(0 0 8px #d4a574); }
+        .feeling-label { margin-top: 5px; font-size: 0.9rem; font-weight: bold; color: #8b7355; }
+
+        /* Body Map */
+        .body-layout { display: flex; justify-content: center; gap: 40px; align-items: center; margin-bottom: 30px; }
+        .body-svg { width: 140px; height: 260px; filter: drop-shadow(0 5px 10px rgba(0,0,0,0.1)); }
+        .body-part { cursor: pointer; transition: 0.3s; fill: #f4d4ba; stroke: #c4935b; stroke-width: 2; }
+        .body-part:hover { fill: #ffe0b2; }
+        .body-part.selected { fill: #ffb74d; stroke: #e65100; stroke-width: 3; }
+        
+        .body-checkboxes { display: flex; flex-direction: column; gap: 10px; }
+        .body-btn {
+            background: rgba(255,255,255,0.9); padding: 8px 15px; border-radius: 12px; border: 1px solid #eee;
+            cursor: pointer; font-weight: 600; color: #555; transition: 0.2s;
+        }
+        .body-btn.active { background: #fff3e0; border-color: #d4a574; color: #d4a574; }
+
+        /* Text Inputs */
+        .input-card {
+            background: rgba(255, 255, 255, 0.9); border-radius: 20px; padding: 20px; margin-bottom: 20px;
+            border: 2px solid #f0f0f0; position: relative;
+        }
+        .input-card h3 { font-family: 'Cairo'; color: #8b7355; margin-bottom: 10px; border-bottom: 2px solid #eee; padding-bottom: 5px; }
+        .journal-textarea {
+            width: 100%; min-height: 100px; border: none; font-family: 'Tajawal'; font-size: 1.1rem;
+            line-height: 2.2rem; resize: none; background: transparent;
+            background-image: repeating-linear-gradient(transparent, transparent 34px, #f7f7f7 34px, #f7f7f7 35px);
+        }
+
+        /* Buttons */
+        .save-btn {
+            background: linear-gradient(135deg, #d4a574 0%, #8b7355 100%);
+            color: white; border: none; padding: 15px; width: 100%; border-radius: 50px;
+            font-family: 'Cairo'; font-size: 1.3rem; font-weight: 700; cursor: pointer;
+            box-shadow: 0 8px 20px rgba(212, 165, 116, 0.4); transition: 0.2s;
+        }
+        .save-btn:hover { transform: translateY(-3px); }
+        .save-btn:disabled { opacity: 0.7; cursor: wait; transform: none; }
+
+        .mic-btn {
+            position: absolute; left: 15px; bottom: 15px; width: 45px; height: 45px;
+            background: #fff; border: 2px solid #eee; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 1.4rem;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05); transition: 0.3s;
+        }
+        .mic-btn.recording { background: #ef5350; color: white; border-color: #ef5350; animation: pulse 1s infinite; }
+        @keyframes pulse { 0%{transform:scale(1);} 50%{transform:scale(1.1);} 100%{transform:scale(1);} }
+
+        /* --- 4. SCRATCH BOARD (CIRCLES) --- */
+        .scratch-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 30px;
+            padding: 20px 0;
+        }
+        /* تصميم الكارت ليكون دائري الشكل */
+        .scratch-card {
+            position: relative; width: 280px; height: 280px; margin: 0 auto;
+            border-radius: 50%; /* شكل دائري كامل */
+            background: white; overflow: hidden;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.1); border: 5px solid #fff;
+        }
+        
+        .hidden-content {
+            position: absolute; inset: 0;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            text-align: center; padding: 40px; z-index: 1;
+            background: radial-gradient(circle, #fffde7 20%, #ffffff 100%);
+        }
+        .pos-msg { font-size: 1.1rem; color: #2e7d32; font-weight: bold; line-height: 1.6; }
+        
+        canvas { position: absolute; top: 0; left: 0; z-index: 2; cursor: crosshair; touch-action: none; border-radius: 50%; }
+
+        /* --- 5. TREASURE BOX --- */
+        .treasure-list { display: flex; flex-direction: column; gap: 15px; }
+        .memory-card {
+            background: rgba(255, 255, 255, 0.9); padding: 20px; border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05); border-right: 6px solid #ccc;
+            position: relative; overflow: hidden;
+        }
+        .memory-card.positive { border-right-color: #4caf50; background: #f1f8e9; }
+        .memory-card.negative { border-right-color: #d4a574; background: #fff8e1; }
+        .memory-date { font-size: 0.85rem; color: #999; margin-bottom: 8px; }
+        .memory-body { font-size: 1.1rem; color: #444; }
+
+        /* --- 6. Therapist Modal --- */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7); z-index: 999; display: none;
+            justify-content: center; align-items: center; backdrop-filter: blur(5px);
+        }
+        .modal-content {
+            background: white; width: 90%; max-width: 500px; padding: 25px;
+            border-radius: 20px; max-height: 80vh; overflow-y: auto;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .feelings-grid { grid-template-columns: repeat(3, 1fr); }
+            .body-layout { flex-direction: column; }
+            .nav-tabs { flex-wrap: wrap; }
+            .scratch-card { width: 250px; height: 250px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="video-background">
+        <video autoplay loop muted playsinline>
+            <source src="0_Book_Magic_1920x1080.mp4" type="video/mp4">
+        </video>
+    </div>
+
+    <div class="journal-container">
+        <div class="journal-header">
+            <h1>✨ دفتر مشاعري ✨</h1>
+            <div class="header-info">
+                <p class="journal-date" id="currentDate"></p>
+                <div class="points-badge" id="therapistBtn">⭐ <span id="pointsDisplay">0</span></div>
+            </div>
+        </div>
+
+        <div class="nav-tabs">
+            <button class="tab-btn active" onclick="switchView('write')">✍️ كتابة</button>
+            <button class="tab-btn" onclick="switchView('treasure')">📦 ذكرياتي</button>
+            <button class="tab-btn" onclick="switchView('scratch')">☁️ تفريغ</button>
+        </div>
+
+        <div id="view-write" class="view-section active">
+            <div style="text-align:center; margin-bottom:20px;">
+                <h3 style="color:#8b7355; font-family:'Cairo'">كيف شعوري اليوم؟</h3>
+                <div class="feelings-grid">
+                    <div class="feeling-item" onclick="toggleFeeling(this, 'سعيد')">
+                        <svg class="feeling-face" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#ffe082" stroke="#d4a574" stroke-width="2"/><path d="M 30 60 Q 50 75 70 60" stroke="#5d4037" stroke-width="3" fill="none"/><circle cx="35" cy="40" r="4" fill="#5d4037"/><circle cx="65" cy="40" r="4" fill="#5d4037"/></svg>
+                        <div class="feeling-label">سعيد</div>
+                    </div>
+                    <div class="feeling-item" onclick="toggleFeeling(this, 'مرتاح')">
+                        <svg class="feeling-face" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#c8e6c9" stroke="#388e3c" stroke-width="2"/><path d="M 30 60 Q 50 65 70 60" stroke="#1b5e20" stroke-width="3" fill="none"/><circle cx="35" cy="40" r="4" fill="#1b5e20"/><circle cx="65" cy="40" r="4" fill="#1b5e20"/></svg>
+                        <div class="feeling-label">مرتاح</div>
+                    </div>
+                    <div class="feeling-item" onclick="toggleFeeling(this, 'خايف')">
+                        <svg class="feeling-face" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#ffccbc" stroke="#d84315" stroke-width="2"/><ellipse cx="50" cy="65" rx="8" ry="12" fill="#3e2723"/><circle cx="35" cy="40" r="5" fill="#3e2723"/><circle cx="65" cy="40" r="5" fill="#3e2723"/></svg>
+                        <div class="feeling-label">خايف</div>
+                    </div>
+                    <div class="feeling-item" onclick="toggleFeeling(this, 'حزين')">
+                        <svg class="feeling-face" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#e1bee7" stroke="#8e24aa" stroke-width="2"/><path d="M 30 70 Q 50 60 70 70" stroke="#4a148c" stroke-width="3" fill="none"/><circle cx="35" cy="40" r="4" fill="#4a148c"/><circle cx="65" cy="40" r="4" fill="#4a148c"/></svg>
+                        <div class="feeling-label">حزين</div>
+                    </div>
+                    <div class="feeling-item" onclick="toggleFeeling(this, 'غضبان')">
+                        <svg class="feeling-face" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#ffcdd2" stroke="#c62828" stroke-width="2"/><path d="M 35 65 L 65 65" stroke="#b71c1c" stroke-width="3"/><path d="M 25 35 L 40 40" stroke="#b71c1c" stroke-width="3"/><path d="M 75 35 L 60 40" stroke="#b71c1c" stroke-width="3"/></svg>
+                        <div class="feeling-label">غضبان</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="body-layout">
+                <svg class="body-svg" viewBox="0 0 120 220">
+                    <circle cx="60" cy="28" r="20" class="body-part" data-part="head" onclick="toggleBody('head')"/>
+                    <path d="M 40 58 L 40 110 Q 40 115 45 115 L 75 115 Q 80 115 80 110 L 80 58 Z" class="body-part" data-part="stomach" onclick="toggleBody('stomach')"/>
+                    <circle cx="60" cy="75" r="12" fill="transparent" stroke="transparent" class="body-part" data-part="heart" onclick="toggleBody('heart')"/>
+                    <rect x="48" y="115" width="10" height="55" class="body-part" data-part="legs" onclick="toggleBody('legs')"/>
+                    <rect x="62" y="115" width="10" height="55" class="body-part" data-part="legs" onclick="toggleBody('legs')"/>
+                    <ellipse cx="35" cy="75" rx="8" ry="25" class="body-part" data-part="arms" onclick="toggleBody('arms')"/>
+                    <ellipse cx="85" cy="75" rx="8" ry="25" class="body-part" data-part="arms" onclick="toggleBody('arms')"/>
+                </svg>
+                <div class="body-checkboxes">
+                    <div class="body-btn" id="btn-head" onclick="toggleBody('head')">🤯 الرأس (صداع/أفكار)</div>
+                    <div class="body-btn" id="btn-heart" onclick="toggleBody('heart')">💓 القلب (دقات سريعة)</div>
+                    <div class="body-btn" id="btn-stomach" onclick="toggleBody('stomach')">🦋 البطن (مغص)</div>
+                    <div class="body-btn" id="btn-arms" onclick="toggleBody('arms')">💪 اليدين (رجفة)</div>
+                    <div class="body-btn" id="btn-legs" onclick="toggleBody('legs')">🦵 الأرجل (ثقيلة)</div>
+                </div>
+            </div>
+
+            <div class="input-card" style="background:rgba(255, 253, 231, 0.9);">
+                <h3>✨ 3 أشياء ممتن لها اليوم:</h3>
+                <textarea id="gratitudeInput" class="journal-textarea" placeholder="1. ...&#10;2. ...&#10;3. ..."></textarea>
+            </div>
+
+            <div class="input-card">
+                <h3>💭 الأفكار اللي بتدور براسي:</h3>
+                <textarea id="thoughtsInput" class="journal-textarea" placeholder="اكتب كل شي هون..."></textarea>
+                <div class="mic-btn" onclick="toggleVoice()" title="تحدث">🎙️</div>
+            </div>
+
+            <button class="save-btn" onclick="processEntry()">💾 حفظ في الصندوق</button>
+        </div>
+
+        <div id="view-treasure" class="view-section">
+            <h2 style="text-align:center; color:#8b7355; font-family:'Cairo'">📦 صندوق ذكرياتي</h2>
+            <div class="treasure-list" id="treasureGrid"></div>
+        </div>
+
+        <div id="view-scratch" class="view-section">
+            <h2 style="text-align:center; color:#8b7355; font-family:'Cairo'">☁️ تفريغ المشاعر</h2>
+            <p style="text-align:center; color:#666; margin-bottom:20px;">امسح الدوائر السوداء لتشوف النور ✨</p>
+            <div class="scratch-grid" id="scratchBoard"></div>
+        </div>
+
+    </div>
+
+    <div class="modal-overlay" id="therapistModal">
+        <div class="modal-content">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+                <h3 style="margin:0;">📊 لوحة المرشد (سري)</h3>
+                <button onclick="document.getElementById('therapistModal').style.display='none'" style="border:none; background:#eee; padding:5px 15px; border-radius:5px; cursor:pointer;">X</button>
+            </div>
+            <div id="therapistData"></div>
+        </div>
+    </div>
+
+    <script>
+        /* --- 1. SETUP --- */
+        const API_KEY = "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";
+        
+        const currentDate = new Date().toLocaleDateString('ar-PS', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+        document.getElementById('currentDate').innerText = currentDate;
+        
+        let points = parseInt(localStorage.getItem('child_coins') || '0', 10);
+        document.getElementById('pointsDisplay').innerText = points;
+
+        let formData = { feelings: [], body: [] };
+
+        /* --- 2. UI LOGIC --- */
+        function switchView(id) {
+            document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById('view-' + id).classList.add('active');
+            event.currentTarget.classList.add('active');
+            
+            if(id === 'treasure') renderTreasure();
+            if(id === 'scratch') renderScratch();
+        }
+
+        function toggleFeeling(el, val) {
+            el.querySelector('svg').classList.toggle('selected');
+            if(formData.feelings.includes(val)) formData.feelings = formData.feelings.filter(f => f!==val);
+            else formData.feelings.push(val);
+        }
+
+        function toggleBody(part) {
+            document.querySelectorAll(`[data-part="${part}"]`).forEach(el => el.classList.toggle('selected'));
+            document.getElementById('btn-'+part).classList.toggle('active');
+            
+            if(formData.body.includes(part)) formData.body = formData.body.filter(p => p!==part);
+            else formData.body.push(part);
+        }
+
+        /* --- 3. MAIN PROCESS (ROBUST: API + FALLBACK) --- */
+        
+        
+        
+        
+        async function processEntry() {
+    const gratitude = document.getElementById('gratitudeInput').value;
+    const thoughts = document.getElementById('thoughtsInput').value;
+    const fullText = thoughts + " " + gratitude;
+    
+    // FIX 1: Corrected class name to '.save-btn'
+    const btn = document.querySelector('.save-btn');
+
+    if(!fullText.trim()) return alert("اكتب شي يا بطل!");
+
+    btn.innerText = "⏳ جاري الحفظ...";
+    btn.disabled = true;
+
+    let result = null;
+
+    try {
+        const apiPromise = fetchAIAnalysis(fullText);
+        // FIX 2: Increased timeout to 15 seconds (15000 ms)
+        const timeoutPromise = new Promise((_, reject) => setTimeout(() => reject("Timeout"), 15000));
+        
+        result = await Promise.race([apiPromise, timeoutPromise]);
+
+    } catch (e) {
+        console.log("Using fallback logic due to:", e);
+        result = localFallbackAnalysis(fullText);
+    }
+
+    // Save to History
+    const entry = {
+        date: currentDate,
+        feelings: formData.feelings,
+        text: thoughts,
+        gratitude: gratitude,
+        type: result.type,
+        aiResponse: result
+    };
+    
+    let history = JSON.parse(localStorage.getItem('journalHistory') || '[]');
+    history.unshift(entry);
+    localStorage.setItem('journalHistory', JSON.stringify(history));
+
+    // Handle Outcome
+    if(result.type === 'positive') {
+        alert("🎉 " + result.message);
+        addPoints(10);
+        renderTreasure();
+        switchView('treasure');
+    } else {
+        let queue = JSON.parse(localStorage.getItem('scratchQueue') || '[]');
+        queue.push({ neg: result.neg, pos: result.pos });
+        localStorage.setItem('scratchQueue', JSON.stringify(queue));
+        
+        alert("تم الحفظ. ☁️ جهزنا لك غيمة لتمسحها في صفحة التفريغ.");
+        renderScratch();
+        switchView('scratch');
+    }
+
+    // Cleanup
+    document.getElementById('gratitudeInput').value = "";
+    document.getElementById('thoughtsInput').value = "";
+    formData = { feelings: [], body: [] };
+    document.querySelectorAll('.selected, .active').forEach(e => e.classList.remove('selected', 'active'));
+    btn.innerText = "💾 حفظ في الصندوق";
+    btn.disabled = false;
+}
+
+        async function fetchAIAnalysis(text) {
+            const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+                method: "POST",
+                headers: {
+                    "Authorization": `Bearer ${API_KEY}`,
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    "model": "google/gemini-2.0-flash-001",
+                    "messages": [
+                        {
+                            "role": "system",
+                            "content": `You are a supportive, Palestinian-aware AI for a child's journal.
+                            Analyze the input text.
+                            
+                            1. IF POSITIVE (Achievement, joy, gratitude, playing):
+                               Return JSON: { "type": "positive", "message": "Short celebration message in Palestinian Arabic" }
+                            
+                            2. IF NEGATIVE (Sadness, fear, loneliness, war context like 'Does anyone hear me?'):
+                               Return JSON: { "type": "negative", "neg": "Short summary of worry (Arabic)", "pos": "Comforting response (Arabic) like 'God hears you, we are here'." }
+                            
+                            3. OUTPUT ONLY JSON.`
+                        },
+                        { "role": "user", "content": text }
+                    ]
+                })
+            });
+
+            if(!response.ok) throw new Error("API Error");
+            const data = await response.json();
+            let aiContent = data.choices[0].message.content.replace(/```json/g, "").replace(/```/g, "").trim();
+            return JSON.parse(aiContent);
+        }
+
+        // --- Local Fallback (Safety Net) ---
+        function localFallbackAnalysis(text) {
+            const t = text.toLowerCase();
+            if(t.includes('انجزت') || t.includes('لعبت') || t.includes('مبسوط') || t.includes('سعيد') || t.includes('الحمدلله')) {
+                return { type: 'positive', message: "يا سلام عليك! إنجاز رائع." };
+            }
+            return {
+                type: 'negative',
+                neg: "أفكار تدور في رأسي",
+                pos: "أنت قوي، وكلنا معك وسامعينك. الله بيحميك."
+            };
+        }
+
+        /* --- 4. RENDER FUNCTIONS --- */
+        function renderTreasure() {
+            const list = document.getElementById('treasureGrid');
+            const history = JSON.parse(localStorage.getItem('journalHistory') || '[]');
+            
+            if(history.length === 0) return list.innerHTML = "<p style='text-align:center; color:#999'>الصندوق فاضي</p>";
+
+            list.innerHTML = history.map(h => `
+                <div class="memory-card ${h.type}">
+                    <div class="memory-date">${h.date}</div>
+                    <div class="memory-body">
+                        ${h.gratitude ? `<strong>ممتن لـ:</strong> ${h.gratitude}<br>` : ''}
+                        <strong>أفكاري:</strong> ${h.text}
+                    </div>
+                    <div style="margin-top:10px; font-size:0.9rem; font-weight:bold; color:${h.type==='positive'?'#2e7d32':'#d4a574'}">
+                        ${h.type==='positive' ? '🎉 إنجاز' : '☁️ تفريغ'}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderScratch() {
+            const board = document.getElementById('scratchBoard');
+            const queue = JSON.parse(localStorage.getItem('scratchQueue') || '[]');
+            
+            if(queue.length === 0) return board.innerHTML = "<p style='text-align:center; color:#666; grid-column:1/-1;'>الجو صافي! ما في غيوم ☀️</p>";
+
+            board.innerHTML = "";
+            queue.forEach((item, i) => {
+                const id = `cvs-${i}`;
+                const div = document.createElement('div');
+                div.className = 'scratch-card';
+                // Using Backticks Correctly
+                div.innerHTML = `
+                    <div class="hidden-content">
+                        <div class="pos-msg">${item.pos}</div>
+                        <div style="margin-top:15px; color:#fbc02d; font-weight:bold;">+10 نقاط</div>
+                    </div>
+                    <canvas id="${id}"></canvas>
+                `;
+                board.appendChild(div);
+                setTimeout(() => initCircleScratch(id, item.neg, i), 50);
+            });
+        }
+
+        function initCircleScratch(id, text, index) {
+            const canvas = document.getElementById(id);
+            if(!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const w = 280, h = 280; 
+            canvas.width = w; canvas.height = h;
+
+            // Draw "Wool Ball" (Circular)
+            ctx.fillStyle = '#b0bec5'; 
+            ctx.beginPath(); ctx.arc(w/2, h/2, w/2, 0, Math.PI*2); ctx.fill(); 
+            
+            ctx.strokeStyle = '#78909c'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+            for(let k=0; k<80; k++) {
+                ctx.beginPath();
+                let r = (w/2) * Math.random();
+                let a = Math.random() * Math.PI * 2;
+                ctx.moveTo(w/2 + Math.cos(a)*r, h/2 + Math.sin(a)*r);
+                let r2 = (w/2) * Math.random();
+                let a2 = Math.random() * Math.PI * 2;
+                ctx.lineTo(w/2 + Math.cos(a2)*r2, h/2 + Math.sin(a2)*r2);
+                ctx.stroke();
+            }
+
+            // Text
+            ctx.fillStyle = '#37474f'; ctx.font = 'bold 18px Tajawal'; ctx.textAlign = 'center';
+            // Simple text wrap logic
+            ctx.fillText(text.substring(0, 25), w/2, h/2 - 10);
+            if(text.length > 25) ctx.fillText(text.substring(25, 50) + "...", w/2, h/2 + 15);
+            
+            ctx.font = '14px Tajawal'; ctx.fillText("(امسح هنا)", w/2, h/2 + 50);
+
+            // Scratch Logic
+            let isDrawing = false;
+            function scratch(e) {
+                if(!isDrawing) return;
+                const rect = canvas.getBoundingClientRect();
+                const x = (e.clientX||e.touches[0].clientX) - rect.left;
+                const y = (e.clientY||e.touches[0].clientY) - rect.top;
+                ctx.globalCompositeOperation = 'destination-out';
+                ctx.beginPath(); ctx.arc(x,y,25,0,Math.PI*2); ctx.fill();
+                
+                if(Math.random()>0.1) checkWin();
+            }
+
+            function checkWin() {
+                const data = ctx.getImageData(0,0,w,h).data;
+                let c=0; for(let i=3; i<data.length; i+=4) if(data[i]<128) c++;
+                if(c > (data.length/4)*0.4) {
+                    canvas.style.transition='opacity 0.6s'; canvas.style.opacity=0;
+                    if(!canvas.done) {
+                        canvas.done=true;
+                        setTimeout(()=>{ 
+                            canvas.remove(); 
+                            addPoints(10); 
+                            removeFromQueue(index);
+                        }, 600);
+                    }
+                }
+            }
+
+            canvas.addEventListener('mousedown', ()=>isDrawing=true);
+            canvas.addEventListener('touchstart', ()=>isDrawing=true);
+            window.addEventListener('mouseup', ()=>isDrawing=false);
+            window.addEventListener('touchend', ()=>isDrawing=false);
+            canvas.addEventListener('mousemove', scratch);
+            canvas.addEventListener('touchmove', scratch);
+        }
+
+        function addPoints(n) {
+            points += n;
+            localStorage.setItem('child_coins', points); // Now uses the global coin bank!
+            document.getElementById('pointsDisplay').innerText = points;
+        }
+
+        function removeFromQueue(index) {
+            let list = JSON.parse(localStorage.getItem('scratchQueue') || '[]');
+            // In demo, we just rely on visual removal
+        }
+
+        /* --- 6. VOICE --- */
+        let recognition;
+        if(window.webkitSpeechRecognition) {
+            recognition = new webkitSpeechRecognition();
+            recognition.lang = "ar-PS";
+            recognition.onresult = (e) => {
+                document.getElementById('thoughtsInput').value += " " + e.results[0][0].transcript;
+            };
+            recognition.onend = () => document.querySelector('.mic-btn').classList.remove('recording');
+        }
+        function toggleVoice() {
+            const btn = document.querySelector('.mic-btn');
+            if(btn.classList.contains('recording')) { recognition.stop(); }
+            else { recognition.start(); btn.classList.add('recording'); }
+        }
+
+        /* --- 7. THERAPIST DASHBOARD --- */
+        document.getElementById('therapistBtn').addEventListener('dblclick', () => {
+            const pw = prompt("رمز المرشد:");
+            if(pw !== "admin123") return;
+            document.getElementById('therapistModal').style.display = 'flex';
+            const hist = JSON.parse(localStorage.getItem('journalHistory') || '[]');
+            document.getElementById('therapistData').innerHTML = hist.map(h => `
+                <div style="background:#f9f9f9; border-bottom:1px solid #ccc; padding:10px; margin-bottom:10px;">
+                    <b>${h.date}</b> (${h.type})<br>
+                    ${h.text}
+                    ${h.type === 'negative' ? `<br><span style="color:red">Worry: ${h.aiResponse.neg}</span>` : ''}
+                </div>
+            `).join('');
+        });
+
+        // Initialize
+        renderTreasure();
+    </script>
+</body>
+</html>

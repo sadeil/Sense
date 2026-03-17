@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الكرة السحرية 🔮</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800&family=Tajawal:wght@500&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; -webkit-user-drag: none; }
+
+        body {
+            height: 100vh; width: 100vw; overflow: hidden;
+            background: #fdfbf7;
+            font-family: 'Cairo', sans-serif;
+            color: #5d4037;
+        }
+
+        /* --- 1. VIDEO BACKGROUND --- */
+        .video-bg {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 0; object-fit: cover; opacity: 1;
+        }
+
+        /* --- 2. HEADER --- */
+        .header {
+            position: absolute; top: 20px; width: 100%; text-align: center; z-index: 20;
+            pointer-events: none; text-shadow: 0 2px 10px rgba(255, 255, 255, 0.9);
+        }
+        .header h1 { color: #5d4037; margin: 0; font-size: 2.2rem; font-weight: 800; }
+        .header p { color: #8d6e63; font-size: 1.1rem; margin-top: 5px; font-weight: 600; }
+
+        /* --- 3. CRYSTAL BALL --- */
+        .ball-container {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80vh; height: 80vh;
+            border-radius: 50%;
+            z-index: 10;
+            cursor: crosshair;
+            
+            background: radial-gradient(
+                circle at 30% 30%, 
+                rgba(255, 255, 255, 0.95) 0%,   
+                rgba(255, 255, 255, 0.3) 50%,   
+                rgba(255, 255, 255, 0.15) 100%  
+            );
+            
+            box-shadow: 
+                inset 0 0 80px rgba(255, 255, 255, 0.9),
+                0 0 50px rgba(255, 255, 255, 0.4);       
+            
+            border: 3px solid rgba(255, 255, 255, 0.7);
+            overflow: hidden; 
+            backdrop-filter: blur(3px);
+        }
+
+        canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; border-radius: 50%; }
+        .sticker-layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; border-radius: 50%; }
+
+        .placed-sticker {
+            position: absolute; font-size: 4rem; cursor: grab; pointer-events: auto;
+            filter: drop-shadow(0 4px 8px rgba(255,255,255,0.8));
+            transition: transform 0.1s;
+        }
+        .placed-sticker:active { transform: scale(1.2); cursor: grabbing; }
+
+        /* --- 4. SIDEBARS --- */
+        .sidebar {
+            position: absolute; top: 50%; transform: translateY(-50%);
+            width: 90px; height: 80vh;
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(20px);
+            border-radius: 45px;
+            border: 2px solid rgba(255, 255, 255, 0.9);
+            display: flex; flex-direction: column; align-items: center;
+            padding: 20px 0; gap: 15px;
+            box-shadow: 0 10px 30px rgba(139, 115, 85, 0.15);
+            z-index: 100;
+            overflow-y: auto; scrollbar-width: none;
+        }
+        
+        .sidebar.left { left: 30px; }
+        .sidebar.right { right: 30px; }
+
+        .tool-icon {
+            width: 55px; height: 55px; border-radius: 50%;
+            display: flex; justify-content: center; align-items: center;
+            font-size: 1.5rem; cursor: pointer; color: #8d6e63;
+            transition: 0.2s; background: rgba(255,255,255,0.5); border: 1px solid rgba(255,255,255,0.8);
+            flex-shrink: 0;
+        }
+        .tool-icon:hover { background: #fff; color: #d4a574; transform: scale(1.1); box-shadow: 0 5px 15px rgba(212, 165, 116, 0.2); }
+        .tool-icon.active { background: #fff; color: #d4a574; border-color: #d4a574; box-shadow: 0 5px 15px rgba(212, 165, 116, 0.4); }
+
+        .divider { width: 60%; height: 2px; background: rgba(139, 115, 85, 0.1); margin: 5px 0; flex-shrink: 0; }
+        .label { color: #8d6e63; font-size: 0.8rem; margin-bottom: 5px; font-weight: bold; text-align: center; }
+
+        .color-dot {
+            width: 35px; height: 35px; border-radius: 50%; cursor: pointer;
+            border: 3px solid rgba(255,255,255,0.8); transition: transform 0.2s; flex-shrink: 0;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .color-dot:hover { transform: scale(1.2); }
+        .color-dot.active { border-color: #5d4037; transform: scale(1.2); }
+
+        .slider-wrapper { height: 100px; display: flex; align-items: center; justify-content: center; width: 100%; }
+        input[type=range] {
+            writing-mode: bt-lr; -webkit-appearance: slider-vertical; appearance: slider-vertical;
+            width: 8px; height: 80px; accent-color: #d4a574;
+            background: rgba(141, 110, 99, 0.2); border-radius: 10px;
+        }
+
+        .sticker-btn {
+            font-size: 2.2rem; cursor: pointer; transition: 0.2s; margin-bottom: 5px;
+            filter: drop-shadow(0 2px 2px rgba(255,255,255,0.8));
+        }
+        .sticker-btn:hover { transform: scale(1.3); }
+
+        .magic-save-container {
+            position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%); z-index: 100;
+        }
+        .magic-btn {
+            background: linear-gradient(135deg, #FFD700 0%, #FFB300 100%);
+            color: #fff; border: none; padding: 12px 40px; border-radius: 50px;
+            font-family: 'Cairo'; font-size: 1.2rem; font-weight: bold;
+            cursor: pointer; box-shadow: 0 5px 20px rgba(255, 193, 7, 0.4);
+            transition: 0.3s; display: flex; align-items: center; gap: 10px;
+        }
+        .magic-btn:hover { transform: translateY(-3px); box-shadow: 0 10px 30px rgba(255, 193, 7, 0.6); }
+
+        /* --- 5. TREASURE BOX --- */
+        .treasure-modal {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0.9);
+            width: 90%; max-width: 600px; height: 70vh;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px); border-radius: 30px;
+            border: 4px solid #fff; box-shadow: 0 20px 60px rgba(139, 115, 85, 0.2);
+            z-index: 200; display: none; flex-direction: column;
+            opacity: 0; transition: 0.3s;
+        }
+        .treasure-modal.show { display: flex; transform: translate(-50%, -50%) scale(1); opacity: 1; }
+
+        .modal-header { padding: 20px; border-bottom: 2px dashed #eee; display: flex; justify-content: space-between; align-items: center; }
+        .modal-title { font-size: 1.5rem; color: #d4a574; font-weight: 800; margin: 0; }
+        .close-btn { background: #fbe9e7; color: #ff5252; border: none; padding: 5px 15px; border-radius: 15px; cursor: pointer; font-size: 1.2rem; }
+        .modal-content { flex: 1; overflow-y: auto; padding: 20px; }
+
+        .memory-card {
+            background: #fff; border-radius: 20px; padding: 15px; margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05); border: 2px solid #f9f9f9;
+            display: flex; gap: 15px; align-items: center;
+        }
+        .memory-img { width: 100px; height: 100px; border-radius: 15px; object-fit: cover; border: 1px solid #eee; }
+        .memory-text h4 { margin: 0 0 5px 0; color: #d4a574; }
+        .memory-text p { margin: 0; font-size: 0.95rem; color: #6d4c41; line-height: 1.5; }
+
+        /* Loading */
+        .loader {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255,255,255,0.95); z-index: 300;
+            display: none; justify-content: center; align-items: center; flex-direction: column;
+            color: #d4a574;
+        }
+        .spinner {
+            width: 60px; height: 60px; border: 6px solid #f3f3f3; border-top: 6px solid #d4a574;
+            border-radius: 50%; animation: spin 1s linear infinite; margin-bottom: 20px;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+    </style>
+</head>
+<body>
+
+    <video class="video-bg" autoplay loop muted playsinline>
+        <source src="PixVerse_V5.6_Image_Text_540P_A_soft_bright_cr (1).mp4" type="video/mp4">
+    </video>
+
+    <div class="header">
+        <h1>الكرة السحرية 🔮</h1>
+        <p>ارسم ما بقلبك...</p>
+    </div>
+
+    <div class="sidebar left">
+        <button class="tool-icon" onclick="window.location.href='index.html'" title="خروج" style="background:#ffccbc; color:#d84315;">🏠</button>
+        <button class="tool-icon" onclick="clearCanvas()" title="مسح الكل">🗑️</button>
+        <button class="tool-icon" onclick="openTreasure()" title="صندوق الذكريات" style="background:#b2dfdb; color:#00695c;">📦</button>
+        
+        <div class="divider"></div>
+        <div class="label">ملصقات</div>
+        
+        <div class="sticker-btn" onclick="addSticker('🦋')">🦋</div>
+        <div class="sticker-btn" onclick="addSticker('✨')">✨</div>
+        <div class="sticker-btn" onclick="addSticker('❤️')">❤️</div>
+        <div class="sticker-btn" onclick="addSticker('☁️')">☁️</div>
+        <div class="sticker-btn" onclick="addSticker('🌈')">🌈</div>
+        <div class="sticker-btn" onclick="addSticker('🌞')">🌞</div>
+        <div class="sticker-btn" onclick="addSticker('🎨')">🎨</div>
+        <div class="sticker-btn" onclick="addSticker('🚀')">🚀</div>
+        <div class="sticker-btn" onclick="addSticker('👨‍👩‍👧‍👦')">👨‍👩‍👧‍👦</div>
+        <div class="sticker-btn" onclick="addSticker('🐈')">🐈</div>
+    </div>
+
+    <div class="ball-container" id="ballContainer">
+        <canvas id="canvas"></canvas>
+        <div class="sticker-layer" id="stickerLayer"></div>
+    </div>
+
+    <div class="sidebar right">
+        <div class="label">الأدوات</div>
+        <button class="tool-icon active" onclick="setMode('pen', this)" title="قلم">✏️</button>
+        <button class="tool-icon" onclick="setMode('brush', this)" title="فرشاة">🖌️</button>
+        <button class="tool-icon" onclick="setMode('eraser', this)" title="ممحاة">🧽</button>
+
+        <div class="divider"></div>
+        <div class="label">الحجم</div>
+        <div class="slider-wrapper">
+            <input type="range" min="2" max="30" value="3" oninput="size=this.value">
+        </div>
+
+        <div class="divider"></div>
+        <div class="label">الألوان</div>
+
+        <div class="color-dot active" style="background:#5d4037;" onclick="setColor('#5d4037', this)"></div>
+        <div class="color-dot" style="background:#d4a574;" onclick="setColor('#d4a574', this)"></div>
+        <div class="color-dot" style="background:#FF5252;" onclick="setColor('#FF5252', this)"></div>
+        <div class="color-dot" style="background:#448AFF;" onclick="setColor('#448AFF', this)"></div>
+        <div class="color-dot" style="background:#69F0AE;" onclick="setColor('#69F0AE', this)"></div>
+        <div class="color-dot" style="background:#E040FB;" onclick="setColor('#E040FB', this)"></div>
+        <div class="color-dot" style="background:#000000;" onclick="setColor('#000000', this)"></div>
+        <div class="color-dot" style="background:#ffffff;" onclick="setColor('#ffffff', this)"></div>
+    </div>
+
+    <div class="magic-save-container">
+        <button class="magic-btn" onclick="analyzeAndSave()">
+            <span>✨ حفظ وتحليل</span>
+        </button>
+    </div>
+
+    <div class="treasure-modal" id="treasureModal">
+        <div class="modal-header">
+            <h2 class="modal-title">📦 صندوق كنوزي</h2>
+            <button class="close-btn" onclick="closeTreasure()">إغلاق</button>
+        </div>
+        <div class="modal-content" id="treasureContent"></div>
+    </div>
+
+    <div class="loader" id="loader">
+        <div class="spinner"></div>
+        <h2>الكرة السحرية تستشعر مشاعرك... 🔮</h2>
+    </div>
+
+    <script>
+        const API_KEY = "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";
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        const container = document.getElementById('ballContainer');
+        const stickerLayer = document.getElementById('stickerLayer');
+
+        function resizeCanvas() {
+            canvas.width = container.offsetWidth;
+            canvas.height = container.offsetHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        setTimeout(resizeCanvas, 100);
+
+        let isDrawing = false;
+        let mode = 'pen';
+        let color = '#5d4037';
+        let size = 3;
+
+        function getPos(e) {
+            const rect = canvas.getBoundingClientRect();
+            const cx = e.touches ? e.touches[0].clientX : e.clientX;
+            const cy = e.touches ? e.touches[0].clientY : e.clientY;
+            return { x: cx - rect.left, y: cy - rect.top };
+        }
+
+        function startDraw(e) {
+            if(e.target.classList.contains('placed-sticker')) return;
+            isDrawing = true;
+            const p = getPos(e);
+            ctx.beginPath(); ctx.moveTo(p.x, p.y);
+        }
+
+        function draw(e) {
+            if(!isDrawing) return;
+            e.preventDefault();
+            const p = getPos(e);
+            ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+            ctx.strokeStyle = color;
+            ctx.lineWidth = size;
+            
+            if(mode === 'eraser') {
+                ctx.globalCompositeOperation = 'destination-out';
+            } else {
+                ctx.globalCompositeOperation = 'source-over';
+                ctx.shadowBlur = (mode === 'brush') ? 10 : 0;
+                ctx.shadowColor = color;
+            }
+            ctx.lineTo(p.x, p.y); ctx.stroke();
+        }
+
+        function stopDraw() { isDrawing = false; ctx.closePath(); }
+
+        canvas.addEventListener('mousedown', startDraw); canvas.addEventListener('mousemove', draw); window.addEventListener('mouseup', stopDraw);
+        canvas.addEventListener('touchstart', startDraw); canvas.addEventListener('touchmove', draw); window.addEventListener('touchend', stopDraw);
+
+        function setMode(newMode, btn) {
+            mode = newMode;
+            document.querySelectorAll('.tool-icon').forEach(b => b.classList.remove('active'));
+            if(btn) btn.classList.add('active');
+        }
+
+        function setColor(newColor, div) {
+            color = newColor;
+            if(mode === 'eraser') setMode('pen', document.querySelectorAll('.tool-icon')[3]); 
+            document.querySelectorAll('.color-dot').forEach(d => d.classList.remove('active'));
+            div.classList.add('active');
+        }
+
+        function clearCanvas() {
+            if(confirm("هل تريد مسح الرسمة؟")) {
+                ctx.clearRect(0,0,canvas.width, canvas.height);
+                stickerLayer.innerHTML = '';
+            }
+        }
+
+        function addSticker(emoji) {
+            const el = document.createElement('div');
+            el.className = 'placed-sticker';
+            el.innerText = emoji;
+            el.style.left = (container.offsetWidth/2 - 40) + 'px'; 
+            el.style.top = (container.offsetHeight/2 - 40) + 'px'; 
+            
+            let isDrag = false;
+            const move = (e) => {
+                e.preventDefault();
+                const rect = container.getBoundingClientRect();
+                const cx = e.touches ? e.touches[0].clientX : e.clientX;
+                const cy = e.touches ? e.touches[0].clientY : e.clientY;
+                el.style.left = (cx - rect.left - 40) + 'px';
+                el.style.top = (cy - rect.top - 40) + 'px';
+            };
+            el.addEventListener('mousedown', () => { isDrag = true; window.addEventListener('mousemove', move); });
+            window.addEventListener('mouseup', () => { window.removeEventListener('mousemove', move); });
+            el.addEventListener('touchstart', () => { isDrag = true; window.addEventListener('touchmove', move); });
+            window.addEventListener('touchend', () => { window.removeEventListener('touchmove', move); });
+            el.addEventListener('dblclick', () => el.remove());
+
+            stickerLayer.appendChild(el);
+        }
+
+        // --- TREASURE BOX (CHILD'S VIEW) ---
+        function openTreasure() {
+            const modal = document.getElementById('treasureModal');
+            const content = document.getElementById('treasureContent');
+            const history = JSON.parse(localStorage.getItem('journalHistory') || '[]');
+
+            modal.classList.add('show');
+            if(history.length === 0) {
+                content.innerHTML = '<p style="text-align:center; color:#999; margin-top:50px;">الصندوق فارغ! ارسم شيئاً واحفظه.</p>';
+                return;
+            }
+            
+            // Notice: We do NOT show item.text here. We hide the analysis from the child!
+            content.innerHTML = history.map(item => `
+                <div class="memory-card">
+                    <img src="data:image/jpeg;base64,${item.image}" class="memory-img">
+                    <div class="memory-text">
+                        <small style="color:#aaa">${item.date}</small>
+                        <h4>الكرة السحرية تقول:</h4>
+                        <p style="font-size: 1.1rem; color: #d4a574; font-weight: bold;">رسمتك رائعة جداً ومليئة بالخيال السحري! ✨💛</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function closeTreasure() { document.getElementById('treasureModal').classList.remove('show'); }
+
+        // --- AI SAVE (STRICT CLINICAL PROMPT) ---
+        async function analyzeAndSave() {
+            document.getElementById('loader').style.display = 'flex';
+            try {
+                // 1. Snapshot
+                const tempCanvas = document.createElement('canvas');
+                const tCtx = tempCanvas.getContext('2d');
+                tempCanvas.width = 400; tempCanvas.height = 400;
+                tCtx.fillStyle = '#FFFFFF'; tCtx.fillRect(0,0,400,400);
+                tCtx.drawImage(canvas, 0,0,400,400);
+                const base64Img = tempCanvas.toDataURL('image/jpeg', 0.6).split(',')[1];
+
+                // 2. AI Request (IRONCLAD CLINICAL PROMPT)
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 15000);
+                const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+                    method: "POST",
+                    headers: { "Authorization": `Bearer ${API_KEY}`, "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        "model": "google/gemini-2.0-flash-001",
+                        "temperature": 0.1, // Forces the AI to be robotic and factual
+                        "messages": [
+                            { 
+                                "role": "system", 
+                                "content": "You are a highly analytical clinical child psychologist. You write strict, objective, medical-grade psychological evaluations. RULES:\n1. NO conversational filler (e.g., 'Absolutely', 'Sure', 'Here is').\n2. NO flowery language, magic, or praise (e.g., 'beautiful', 'hero', 'magic').\n3. Focus ONLY on clinical indicators: emotional state, line pressure, colors, and facial expressions.\n4. Output strictly in Arabic." 
+                            },
+                            { 
+                                "role": "user", 
+                                "content": [
+                                    { "type": "text", "text": "اكتب تقريراً نفسياً عيادياً مباشراً (3 أسطر) يحلل هذه الرسمة. ابدأ التحليل فوراً بعبارة 'تشير الرسمة إلى...' أو 'يلاحظ من خلال الرسم...'. يمنع منعاً باتاً كتابة أي مقدمات، تحيات، أو عبارات مجازية." },
+                                    { "type": "image_url", "image_url": { "url": `data:image/jpeg;base64,${base64Img}` } }
+                                ]
+                            }
+                        ]
+                    }),
+                    signal: controller.signal
+                });
+                clearTimeout(timeoutId);
+                
+                let aiMsg = "تعذر جلب التحليل في هذا الوقت.";
+                if(response.ok) {
+                    const data = await response.json();
+                    if(data.choices) aiMsg = data.choices[0].message.content.trim();
+                }
+
+                // 3. Save to Local Storage
+                const entry = {
+                    id: Date.now(),
+                    date: new Date().toLocaleDateString('ar-PS'),
+                    text: aiMsg,
+                    image: base64Img
+                };
+                
+                let history = JSON.parse(localStorage.getItem('journalHistory') || '[]');
+                history.unshift(entry);
+                localStorage.setItem('journalHistory', JSON.stringify(history));
+
+                // --- Sync to Sense backend so doctor can see drawings ---
+                try {
+                    const senseChildId = localStorage.getItem('sense_child_id');
+                    const token = localStorage.getItem('token');
+                    if (senseChildId && token) {
+                        fetch('/api/drawings', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+                            body: JSON.stringify({ childId: senseChildId, date: entry.date, text: entry.text, image: entry.image })
+                        }).catch(function() {});
+                    }
+                } catch (e) {}
+
+                // --- AWARD STARS ---
+                let currentCoins = parseInt(localStorage.getItem('child_coins') || '0', 10);
+                currentCoins += 15; // 15 stars for drawing
+                localStorage.setItem('child_coins', currentCoins);
+                alert("🎉 رائع! حصلت على 15 نجمة 🌟 لرسمتك السحرية!");
+                // -------------------
+                
+                document.getElementById('loader').style.display = 'none';
+                clearCanvasNoPrompt(); 
+                openTreasure();
+
+            } catch (e) {
+                console.error(e);
+                document.getElementById('loader').style.display = 'none';
+                alert("حدث خطأ في الاتصال، حاول مرة أخرى.");
+            }
+        }
+        
+        function clearCanvasNoPrompt() {
+            ctx.clearRect(0,0,canvas.width, canvas.height);
+            stickerLayer.innerHTML = '';
+        }
+    </script>
+</body>
+</html>
